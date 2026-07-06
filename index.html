@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>号外メーカー | メディアリテラシー学習アプリ（完全無料版）</title>
+<meta name="theme-color" content="#b7231b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="号外メーカー">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root{
+    --ink:#1c1a17;
+    --paper:#f7f4ec;
+    --paper-edge:#e7e2d4;
+    --gogai-red:#b7231b;
+    --masthead-indigo:#23405e;
+    --desk:#2e3530;
+    --desk-deep:#232922;
+    --ui-cream:#efe9dc;
+    --ui-line:#4a534b;
+    --ok:#2e7d4f;
+    --ng:#b7231b;
+    --gold:#d9a441;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    --gothic:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    background:var(--desk);
+    background-image:radial-gradient(ellipse at 50% -10%, #3a453c 0%, var(--desk) 55%, var(--desk-deep) 100%);
+    color:var(--ui-cream);
+    font-family:var(--gothic);
+    min-height:100vh;
+  }
+
+  .app-header{
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    padding:22px 28px 16px;border-bottom:1px solid var(--ui-line);
+  }
+  .app-header .stamp{
+    font-family:var(--serif);font-weight:800;font-size:1.55rem;letter-spacing:.35em;
+    color:#fff;background:var(--gogai-red);padding:4px 14px 4px 18px;
+    box-shadow:2px 2px 0 rgba(0,0,0,.35);
+  }
+  .app-header h1{font-family:var(--serif);font-size:1.35rem;font-weight:700;letter-spacing:.12em}
+  .app-header p{font-size:.8rem;opacity:.75;letter-spacing:.05em}
+
+  .workspace{display:grid;grid-template-columns:340px 1fr;gap:26px;padding:26px 28px 60px;align-items:start}
+  @media(max-width:980px){.workspace{grid-template-columns:1fr}}
+
+  .controls{display:flex;flex-direction:column;gap:18px}
+  .panel{background:rgba(0,0,0,.28);border:1px solid var(--ui-line);border-radius:6px;padding:18px}
+  .panel h2{font-size:.8rem;letter-spacing:.25em;font-weight:700;color:#cfd8cd;margin-bottom:12px;border-left:4px solid var(--gogai-red);padding-left:8px}
+  .panel h2.b{border-left-color:var(--masthead-indigo)}
+  .panel h2.g{border-left-color:var(--gold)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:.75rem;letter-spacing:.1em;margin-bottom:5px;color:#bcc6ba}
+  .field input,.field textarea{
+    width:100%;padding:9px 10px;font-size:.95rem;font-family:var(--serif);
+    background:var(--paper);border:1px solid #99917e;border-radius:3px;color:var(--ink);
+  }
+  .field textarea{min-height:88px;resize:vertical;line-height:1.7;font-size:.85rem}
+  .field input:focus,.field textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
+  .hint{font-size:.72rem;opacity:.65;line-height:1.7;margin-top:8px}
+
+  button{cursor:pointer;font-family:var(--gothic)}
+  .btn{
+    width:100%;padding:12px;font-size:.95rem;font-weight:700;letter-spacing:.15em;
+    border:none;border-radius:4px;color:#fff;background:var(--gogai-red);
+    box-shadow:0 3px 0 #7c150f;transition:transform .08s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #7c150f}
+  .btn.secondary{background:var(--masthead-indigo);box-shadow:0 3px 0 #14273a}
+  .btn.tertiary{background:#5a5347;box-shadow:0 3px 0 #38332b}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .btn + .btn{margin-top:10px}
+
+
+  .checklist{list-style:none}
+  .checklist li{
+    font-size:.8rem;line-height:1.7;padding:7px 0 7px 26px;position:relative;border-bottom:1px dashed var(--ui-line);
+  }
+  .checklist li:last-child{border-bottom:none}
+  .checklist li::before{
+    content:"問";position:absolute;left:0;top:8px;
+    font-family:var(--serif);font-size:.7rem;color:#fff;background:var(--masthead-indigo);
+    width:17px;height:17px;line-height:17px;text-align:center;border-radius:2px;
+  }
+
+  .desk{min-width:0}
+  .papers{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+  .paper-wrap{flex:1 1 430px;min-width:0;max-width:640px}
+  .paper-label{
+    font-size:.75rem;letter-spacing:.2em;margin-bottom:8px;color:#cfd8cd;
+    display:flex;align-items:center;gap:8px;
+  }
+  .paper-label .tag{background:var(--gogai-red);color:#fff;padding:2px 8px;border-radius:2px;font-weight:700}
+  .paper-label .tag.b{background:var(--masthead-indigo)}
+
+  .paper{
+    background:var(--paper);color:var(--ink);font-family:var(--serif);
+    border:1px solid var(--paper-edge);
+    box-shadow:0 14px 30px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3);
+    padding:10px 12px 16px;
+  }
+  .masthead{display:flex;align-items:stretch;gap:8px;border:2px solid var(--ink);padding:6px 8px;background:#fff}
+  .m-date{align-self:center;font-size:.72rem;font-weight:700;white-space:nowrap;background:#efece2;border:1px solid var(--ink);padding:3px 6px}
+  .m-title{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    font-weight:800;letter-spacing:.18em;line-height:1.1;text-align:center;
+    font-size:clamp(1.2rem, 4vw, 1.9rem);
+    color:#fff;background:var(--masthead-indigo);padding:8px 6px;
+    overflow:hidden;white-space:nowrap;
+  }
+
+  .main-headline{
+    margin-top:8px;background:var(--ink);color:#fff;text-align:center;
+    font-weight:800;letter-spacing:.06em;padding:14px 6px;line-height:1.15;
+    font-size:clamp(2rem, 7vw, 3.4rem);
+    word-break:break-all;
+  }
+  .body-grid{display:flex;gap:10px;margin-top:10px;min-height:340px}
+  .photo{flex:0 1 38%;min-width:0;display:flex;flex-direction:column}
+  .photo .frame{
+    border:2px solid var(--ink);background:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    height:170px;overflow:hidden;padding:8px;
+  }
+  .photo .placeholder{font-size:1.4rem;font-weight:800;color:#c9c3b2;letter-spacing:.3em}
+  .photo .photo-desc{
+    font-family:var(--serif);font-size:.92rem;line-height:2;color:#5a5347;text-align:center;
+    writing-mode:vertical-rl;max-height:100%;
+  }
+  .photo figcaption{font-size:.72rem;margin-top:5px;line-height:1.6}
+
+  .article{
+    flex:0 0 auto;margin-left:auto;writing-mode:vertical-rl;font-size:.78rem;line-height:1.9;letter-spacing:.05em;
+    max-width:42%;height:340px;overflow:hidden;text-align:justify;padding:4px 2px;
+  }
+  .article.empty{color:#b3ad9c}
+  .sub-headline{
+    flex:0 0 auto;writing-mode:vertical-rl;font-weight:800;line-height:1.15;letter-spacing:.08em;
+    font-size:clamp(1.3rem, 3.4vw, 2rem);height:340px;padding:2px 4px 2px 8px;border-right:1px solid #d8d2c0;
+  }
+  @media(max-width:560px){
+    .body-grid{min-height:280px}
+    .article,.sub-headline{height:280px}
+  }
+
+  .compare-note{
+    margin-top:18px;font-size:.82rem;line-height:1.9;padding:14px 16px;
+    background:rgba(217,164,65,.1);border:1px dashed var(--gold);border-radius:6px;display:none;
+  }
+  .compare-note.show{display:block}
+
+  .analysis{margin-top:30px;display:none}
+  .analysis.show{display:block}
+  .an-card{background:rgba(0,0,0,.28);border:1px solid var(--ui-line);border-radius:6px;padding:20px;margin-bottom:16px}
+  .an-card h3{font-family:var(--serif);font-size:1rem;letter-spacing:.15em;margin-bottom:12px;border-left:4px solid var(--gold);padding-left:9px}
+  .an-card p{font-size:.85rem;line-height:1.9}
+  .an-card .none{opacity:.7}
+  .loaded-words{display:flex;flex-direction:column;gap:8px}
+  .loaded-word{display:flex;gap:10px;align-items:baseline;font-size:.85rem;line-height:1.7}
+  .loaded-word .w{
+    font-family:var(--serif);font-weight:800;color:#fff;background:var(--gogai-red);
+    padding:2px 8px;border-radius:2px;white-space:nowrap;
+  }
+  .loaded-word .cat{font-size:.7rem;color:var(--gold);white-space:nowrap}
+
+  .quiz-q{border-top:1px dashed var(--ui-line);padding-top:14px;margin-top:14px}
+  .quiz-q:first-child{border-top:none;padding-top:0;margin-top:0}
+  .quiz-q .qt{font-size:.9rem;font-weight:700;line-height:1.8;margin-bottom:10px}
+  .quiz-q .qt em{font-style:normal;color:var(--gold)}
+  .quiz-opts{display:flex;flex-direction:column;gap:7px}
+  .quiz-opts button{
+    text-align:left;padding:9px 12px;font-size:.85rem;line-height:1.5;border-radius:4px;
+    border:1px solid var(--ui-line);background:rgba(255,255,255,.06);color:var(--ui-cream);
+  }
+  .quiz-opts button:hover{background:rgba(255,255,255,.14)}
+  .quiz-opts button:disabled{cursor:default}
+  .quiz-opts button.correct{border-color:var(--ok);background:rgba(46,125,79,.3)}
+  .quiz-opts button.wrong{border-color:var(--ng);background:rgba(183,35,27,.25)}
+  .quiz-exp{display:none;font-size:.8rem;line-height:1.8;margin-top:10px;padding:10px 12px;background:rgba(217,164,65,.12);border-left:3px solid var(--gold)}
+  .quiz-exp.show{display:block}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <span class="stamp">号外</span>
+  <h1>号外メーカー</h1>
+  <p>同じ出来事でも、伝え方で印象は変わる。──メディアリテラシー学習アプリ（完全無料版）</p>
+</header>
+
+<div class="workspace">
+
+  <!-- ══ 左：入力・操作 ══ -->
+  <div class="controls">
+    <section class="panel" aria-label="紙面Aの入力">
+      <h2>紙面A｜あなたの号外</h2>
+      <div class="field">
+        <label for="a-paperName">新聞名</label>
+        <input id="a-paperName" placeholder="例：わかば新聞" maxlength="12">
+      </div>
+      <div class="field">
+        <label for="a-main">①メイン見出し</label>
+        <input id="a-main" placeholder="例：新図書館が開館" maxlength="20">
+      </div>
+      <div class="field">
+        <label for="a-sub">②サブ見出し</label>
+        <input id="a-sub" placeholder="例：初日から長い行列" maxlength="20">
+      </div>
+      <div class="field">
+        <label for="a-article">記事本文（自分で書いてみよう・省略可）</label>
+        <textarea id="a-article" placeholder="例：わかば市の新しい市立図書館が本日開館し……" maxlength="300"></textarea>
+      </div>
+      <div class="field">
+        <label for="a-caption">写真の説明（どんな写真を載せる？・省略可）</label>
+        <input id="a-caption" placeholder="例：開館を待つ人の列" maxlength="25">
+      </div>
+    </section>
+
+    <section class="panel" aria-label="逆の立場の紙面">
+      <h2 class="b">紙面B｜逆の立場で書く</h2>
+      <button class="btn secondary" id="btnFlip">逆の立場の号外を書いてみる</button>
+      <div id="flipFields" hidden>
+        <div class="field" style="margin-top:12px">
+          <label for="b-paperName">新聞名（逆の立場の新聞社）</label>
+          <input id="b-paperName" placeholder="逆の立場の新聞社名を考えよう" maxlength="12">
+        </div>
+        <div class="field">
+          <label for="b-main">①メイン見出し</label>
+          <input id="b-main" placeholder="同じ出来事を逆の言葉で" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="b-sub">②サブ見出し</label>
+          <input id="b-sub" placeholder="強調する部分を変えてみよう" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="b-article">記事本文（省略可）</label>
+          <textarea id="b-article" placeholder="同じ事実のまま、書き出しと言葉選びを変えて……" maxlength="300"></textarea>
+        </div>
+        <div class="field">
+          <label for="b-caption">写真の説明（省略可）</label>
+          <input id="b-caption" placeholder="逆の立場が選びそうな写真は？" maxlength="25">
+        </div>
+      </div>
+      <p class="hint">ウソを書くのではなく、「同じ事実」のまま、強調する部分と言葉選びだけを変えるのがポイントです。</p>
+    </section>
+
+    <section class="panel" aria-label="分析とクイズ">
+      <h2 class="g">くらべる・見抜く</h2>
+      <button class="btn tertiary" id="btnAnalyze">言葉のしかけをチェックする</button>
+      <button class="btn tertiary" id="btnQuiz">「事実？意見？」クイズに挑戦</button>
+      <p class="hint">「チェック」は、紙面の中の感情をあおる言葉をアプリが探して解説します。クイズは3問ずつ出題されます。</p>
+    </section>
+
+    <section class="panel" aria-label="メディアリテラシーの問い">
+      <h2>ニュースを読むときの五つの問い</h2>
+      <ul class="checklist">
+        <li>この記事は<strong>誰が・何のために</strong>作ったのだろう？</li>
+        <li>見出しは<strong>事実</strong>か、それとも<strong>意見・印象</strong>か？</li>
+        <li><strong>強調されていること</strong>と<strong>省かれていること</strong>は何か？</li>
+        <li><strong>別の立場の人</strong>なら、同じ出来事をどう伝えるだろう？</li>
+        <li>写真や言葉は、読者に<strong>どんな感情</strong>を起こさせようとしている？</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ══ 右：紙面と分析 ══ -->
+  <div class="desk">
+    <div class="papers">
+      <div class="paper-wrap" id="wrapA">
+        <div class="paper-label"><span class="tag">紙面A</span><span>あなたの号外</span></div>
+        <article class="paper" id="paperA"></article>
+      </div>
+      <div class="paper-wrap" id="wrapB" hidden>
+        <div class="paper-label"><span class="tag b">紙面B</span><span>逆の立場の号外</span></div>
+        <article class="paper" id="paperB"></article>
+      </div>
+    </div>
+
+    <div class="compare-note" id="compareNote">
+      <strong>比べてみよう：</strong>二つの紙面は<strong>同じ出来事</strong>を報じています。それでも、見出しの言葉選び・写真の選び方・記事の書き出しで、受ける印象は大きく変わります。どちらの紙面にも「ウソ」は書かれていないかもしれません。では、どちらが「本当」なのでしょうか？
+    </div>
+
+    <section class="analysis" id="analysis" aria-label="分析結果">
+      <div class="an-card" id="cardWords" hidden>
+        <h3>見つかった「印象を動かす言葉」</h3>
+        <div class="loaded-words" id="loadedWords"></div>
+        <p class="hint" style="margin-top:12px">※アプリが約80語の「あおり言葉辞典」と照らし合わせて探しています。辞典にない言葉でも、印象を動かす表現はたくさんあります。自分の目でも探してみましょう。</p>
+      </div>
+      <div class="an-card" id="cardQuiz" hidden>
+        <h3>事実？ 意見？ ──見抜きクイズ</h3>
+        <div id="quizBox"></div>
+        <button class="btn tertiary" id="btnQuizMore" style="margin-top:16px">別の3問に挑戦する</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  function todayJa(){
+    var d = new Date();
+    var w = ["日","月","火","水","木","金","土"][d.getDay()];
+    return d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日(" + w + ")";
+  }
+  function esc(s){
+    return String(s||"").replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ── 紙面の描画 ── */
+  function readPaper(prefix){
+    return {
+      paperName: $(prefix+"-paperName").value.trim(),
+      main: $(prefix+"-main").value.trim(),
+      sub: $(prefix+"-sub").value.trim(),
+      article: $(prefix+"-article").value.trim(),
+      caption: $(prefix+"-caption").value.trim()
+    };
+  }
+
+  function renderPaper(el, d){
+    var photoInner = d.caption
+      ? '<div class="frame"><span class="photo-desc">' + esc(d.caption) + '</span></div>'
+      : '<div class="frame"><span class="placeholder">写真</span></div>';
+    var sampleLine = "○○○○○○○○○○○○○○";
+    var articleHtml = d.article
+      ? '<div class="article">' + esc(d.article) + '</div>'
+      : '<div class="article empty">' + [sampleLine, sampleLine, sampleLine, sampleLine, sampleLine].join("<br>") + '</div>';
+    var caption = d.caption ? "写真：" + esc(d.caption) : "写真：（左の「写真の説明」に書くと入ります）";
+
+    el.innerHTML =
+      '<div class="masthead">' +
+        '<span class="m-date">' + todayJa() + '</span>' +
+        '<span class="m-title">' + esc(d.paperName || "○○新聞") + '</span>' +
+      '</div>' +
+      '<h1 class="main-headline">' + esc(d.main || "①メイン見出し") + '</h1>' +
+      '<div class="body-grid">' +
+        '<figure class="photo">' + photoInner + '<figcaption>' + caption + '</figcaption></figure>' +
+        articleHtml +
+        '<div class="sub-headline">' + esc(d.sub || "②サブ見出し") + '</div>' +
+      '</div>';
+  }
+
+  function renderAll(){
+    renderPaper($("paperA"), readPaper("a"));
+    if(!$("wrapB").hidden) renderPaper($("paperB"), readPaper("b"));
+  }
+
+  ["a-paperName","a-main","a-sub","a-article","a-caption",
+   "b-paperName","b-main","b-sub","b-article","b-caption"].forEach(function(id){
+    $(id).addEventListener("input", renderAll);
+  });
+
+  /* ── 紙面B（逆の立場）を開く ── */
+  $("btnFlip").addEventListener("click", function(){
+    $("flipFields").hidden = false;
+    $("wrapB").hidden = false;
+    $("compareNote").classList.add("show");
+    $("btnFlip").textContent = "紙面Bを編集中…下の欄に書き込もう";
+    $("btnFlip").disabled = true;
+    renderAll();
+    $("b-paperName").focus();
+  });
+
+  /* ── あおり言葉辞典（分類・理由つき） ── */
+  var DICT = [
+    // 敵対・非難
+    ["侵略","敵対・非難","相手を一方的な加害者として印象づける言葉"],
+    ["略奪","敵対・非難","奪う行為の乱暴さを強調し、怒りを引き出す言葉"],
+    ["強奪","敵対・非難","力ずくで奪ったという印象を強める言葉"],
+    ["暴挙","敵対・非難","相手の行動を「常識外れ」と決めつける言葉"],
+    ["蛮行","敵対・非難","相手を野蛮だと印象づける強い非難の言葉"],
+    ["卑劣","敵対・非難","相手の人格まで否定する評価の言葉"],
+    ["悪質","敵対・非難","「悪い」という書き手の評価が入った言葉"],
+    ["横暴","敵対・非難","相手が理不尽だという印象を与える言葉"],
+    ["強行","敵対・非難","反対を無視して進めた、という非難を含む言葉"],
+    ["暴走","敵対・非難","制御できていないという否定的な印象の言葉"],
+    ["糾弾","敵対・非難","激しく責める姿勢を示し、対立をあおる言葉"],
+    ["襲撃","敵対・非難","突然襲われた被害を強調する言葉"],
+    ["武装","敵対・非難","危険な集団という印象を与えるレッテル"],
+    ["連行","敵対・非難","無理やり連れて行かれたという印象の言葉"],
+    ["独裁","敵対・非難","相手の体制を一方的に決めつけるレッテル"],
+    ["陰謀","敵対・非難","裏で悪いことを企んでいるという印象操作"],
+    // 賞賛・英雄化
+    ["制圧","賞賛・英雄化","force（力）の行使を「成し遂げた」と肯定的に描く言葉"],
+    ["快挙","賞賛・英雄化","「素晴らしい」という書き手の評価が入った言葉"],
+    ["偉業","賞賛・英雄化","歴史的に立派だと持ち上げる言葉"],
+    ["英雄","賞賛・英雄化","人物を一方的に善玉として描くレッテル"],
+    ["凱旋","賞賛・英雄化","勝利者として堂々と帰ったと美化する言葉"],
+    ["大勝利","賞賛・英雄化","勝ち負けの構図を強調し、味方を持ち上げる言葉"],
+    ["大成功","賞賛・英雄化","「成功」という評価を疑わせない言葉"],
+    ["救出","賞賛・英雄化","行為を「助けた」側から美化して描く言葉"],
+    ["成敗","賞賛・英雄化","罰を与える側が正義だと決めつける言葉"],
+    ["正義","賞賛・英雄化","どちらが正しいかを書き手が決めてしまう言葉"],
+    // 不安・恐怖あおり
+    ["衝撃","不安・恐怖あおり","驚かせて注目を集めるための言葉"],
+    ["戦慄","不安・恐怖あおり","恐怖を大げさに演出する言葉"],
+    ["崩壊","不安・恐怖あおり","終わり・破滅の印象を与える言葉"],
+    ["危機","不安・恐怖あおり","切迫感をあおって冷静な判断を奪う言葉"],
+    ["恐怖","不安・恐怖あおり","感情に直接うったえる言葉"],
+    ["悲鳴","不安・恐怖あおり","被害の生々しさを演出する言葉"],
+    ["混乱","不安・恐怖あおり","事態が収拾不能だという印象を与える言葉"],
+    ["多数","不安・恐怖あおり","具体的な数を示さずに規模を大きく見せる言葉"],
+    ["深刻","不安・恐怖あおり","重大さを強調する書き手の評価の言葉"],
+    ["続出","不安・恐怖あおり","次々に起きているという切迫感を出す言葉"],
+    ["緊迫","不安・恐怖あおり","危険が迫っている印象を与える言葉"],
+    ["パニック","不安・恐怖あおり","冷静さを失った状況を強調する言葉"],
+    // 断定・誇張
+    ["完全","断定・誇張","例外がないと言い切る誇張の言葉"],
+    ["必至","断定・誇張","まだ起きていないことを確実だと断定する言葉"],
+    ["断固","断定・誇張","強い態度を演出する言葉"],
+    ["空前","断定・誇張","過去に例がないと大きく見せる言葉"],
+    ["史上初","断定・誇張","本当に「初」なのか確認が必要な言葉"],
+    ["圧倒的","断定・誇張","差の大きさを印象で語る言葉"],
+    ["一方的","断定・誇張","相手に言い分がないかのように描く言葉"],
+    ["全面","断定・誇張","部分的な事実を全体に広げてしまう言葉"],
+    ["徹底","断定・誇張","程度を最大に見せる言葉"],
+    ["激震","断定・誇張","影響の大きさを地震にたとえて誇張する言葉"],
+    ["震撼","断定・誇張","みんなが動揺しているかのように見せる言葉"],
+    ["異例","断定・誇張","普通ではないという印象づけの言葉"],
+    // みんな言葉（同調圧力）
+    ["誰もが","同調あおり","全員がそう思っているかのように見せる言葉"],
+    ["日本中","同調あおり","実際の範囲より大きな広がりを演出する言葉"],
+    ["国民","同調あおり","「国民みんなの声」のように見せる言葉"],
+    ["世間","同調あおり","出どころ不明の「みんなの意見」を装う言葉"],
+    ["批判殺到","同調あおり","批判の量を確かめずに多く見せる言葉"],
+    ["物議","同調あおり","もめている印象だけを先に与える言葉"]
+  ];
+
+  $("btnAnalyze").addEventListener("click", function(){
+    var a = readPaper("a"), b = $("wrapB").hidden ? null : readPaper("b");
+    var textA = [a.paperName, a.main, a.sub, a.article, a.caption].join("／");
+    var textB = b ? [b.paperName, b.main, b.sub, b.article, b.caption].join("／") : "";
+
+    var found = [];
+    DICT.forEach(function(entry){
+      var word = entry[0], cat = entry[1], reason = entry[2];
+      var inA = textA.indexOf(word) !== -1;
+      var inB = textB.indexOf(word) !== -1;
+      if(inA || inB){
+        var where = inA && inB ? "紙面A・B" : (inA ? "紙面A" : "紙面B");
+        found.push({ word:word, cat:cat, reason:reason, where:where });
+      }
+    });
+
+    var box = $("loadedWords");
+    if(found.length){
+      box.innerHTML = found.map(function(f){
+        return '<div class="loaded-word"><span class="w">' + esc(f.word) + '</span>' +
+               '<span class="cat">[' + esc(f.cat) + '｜' + esc(f.where) + ']</span>' +
+               '<span>' + esc(f.reason) + '</span></div>';
+      }).join("");
+    } else {
+      box.innerHTML = '<p class="none">辞典に載っている「あおり言葉」は見つかりませんでした。中立的な言葉で書けているかもしれません。ただし、辞典にない表現や、写真の選び方・並べる順番でも印象は動きます。五つの問いで確かめてみましょう。</p>';
+    }
+    $("cardWords").hidden = false;
+    $("analysis").classList.add("show");
+    $("analysis").scrollIntoView({ block:"start" });
+  });
+
+  /* ── 事実？意見？クイズ（固定バンクからランダム3問） ── */
+  var QUIZ = [
+    { s:"新しい市立図書館が本日午前、開館した。", a:0, e:"「いつ・何が・どうした」だけを述べていて、確かめられる内容なので事実の報道です。" },
+    { s:"待望の図書館がついに完成し、市民の喜びが爆発した。", a:1, e:"「待望」「ついに」「爆発」は書き手の演出。市民全員に確かめたわけではありません。" },
+    { s:"開館初日の来場者は約1500人だった。", a:0, e:"人数は数えて確かめられるので事実です。「大勢が詰めかけた」と書くと印象の表現になります。" },
+    { s:"時代遅れの校則に、生徒の不満が噴出している。", a:1, e:"「時代遅れ」は書き手の評価、「噴出」は量をあいまいに大きく見せる言葉です。" },
+    { s:"新商品の価格は1200円と発表された。", a:0, e:"発表された価格は確認できる事実です。「高すぎる価格」と書くと評価が混ざります。" },
+    { s:"高すぎる価格設定に、失望の声が広がっている。", a:1, e:"「高すぎる」は書き手の評価。失望の声が実際に何件あるのかも示されていません。" },
+    { s:"式典には約300人が参加した。", a:0, e:"人数は数えて確かめられるので事実の報道です。「大勢が詰めかけた」だと印象の表現になります。" },
+    { s:"新制度への批判が殺到している。", a:1, e:"「殺到」は量の誇張になりがちな言葉。実際に何件の批判があったのかが示されていません。" },
+    { s:"会談は予定より30分長く続いた。", a:0, e:"時間は記録で確かめられるので事実です。「異例の長時間会談」と書くと印象づけになります。" },
+    { s:"関係者に衝撃が走り、現場は騒然となった。", a:1, e:"「衝撃」「騒然」は雰囲気を演出する言葉。何が起きたかという事実がむしろ書かれていません。" }
+  ];
+
+  function pickQuiz(){
+    var idx = QUIZ.map(function(_, i){ return i; });
+    for(var i = idx.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    return idx.slice(0, 3).map(function(i){ return QUIZ[i]; });
+  }
+
+  function renderQuiz(){
+    var box = $("quizBox"); box.innerHTML = "";
+    pickQuiz().forEach(function(q, qi){
+      var wrap = document.createElement("div"); wrap.className = "quiz-q";
+      var qt = document.createElement("p"); qt.className = "qt";
+      qt.innerHTML = "第" + (qi+1) + "問　次の一文は？<br><em>「" + esc(q.s) + "」</em>";
+      wrap.appendChild(qt);
+      var opts = document.createElement("div"); opts.className = "quiz-opts";
+      var exp = document.createElement("div"); exp.className = "quiz-exp";
+      ["事実の報道","意見・印象づけ"].forEach(function(opt, oi){
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.textContent = opt;
+        btn.addEventListener("click", function(){
+          Array.prototype.forEach.call(opts.children, function(c, ci){
+            c.disabled = true;
+            if(ci === q.a) c.classList.add("correct");
+          });
+          if(oi !== q.a) btn.classList.add("wrong");
+          exp.textContent = (oi === q.a ? "正解！ " : "残念… ") + q.e;
+          exp.classList.add("show");
+        });
+        opts.appendChild(btn);
+      });
+      wrap.appendChild(opts); wrap.appendChild(exp);
+      box.appendChild(wrap);
+    });
+  }
+
+  $("btnQuiz").addEventListener("click", function(){
+    renderQuiz();
+    $("cardQuiz").hidden = false;
+    $("analysis").classList.add("show");
+    $("cardQuiz").scrollIntoView({ block:"start" });
+  });
+  $("btnQuizMore").addEventListener("click", renderQuiz);
+
+  /* 初期描画 */
+  renderAll();
+
+  /* PWA */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>

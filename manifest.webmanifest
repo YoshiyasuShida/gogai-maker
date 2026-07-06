@@ -1,0 +1,16 @@
+{
+  "name": "号外メーカー | メディアリテラシー学習アプリ",
+  "short_name": "号外メーカー",
+  "description": "同じ出来事でも伝え方で印象は変わる。号外新聞を作って比べるメディアリテラシー学習アプリ（完全無料版）",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2e3530",
+  "theme_color": "#b7231b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
